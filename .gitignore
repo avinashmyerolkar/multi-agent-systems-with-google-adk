@@ -1,0 +1,20 @@
+# Virtual environment
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+
+# ADK local state
+.adk/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
