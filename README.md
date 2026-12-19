@@ -65,6 +65,22 @@ flowchart LR
     C -. fail .-> R
 ```
 
+### Milestone 3: MCP (Model Context Protocol) ✅
+
+[`file_system_mcp_agent`](file_system_mcp_agent/agent.py) connects an ADK agent to an external **MCP server** instead of hand-written tools.
+
+- Uses ADK's **`McpToolset`** with `StdioConnectionParams` to launch the official [`@modelcontextprotocol/server-filesystem`](https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem) server through `npx`
+- The agent **finds the server's tools at runtime** (read, write, list, search, move files); none of them is defined in Python
+- Access is **sandboxed** to the agent's own [`files/`](file_system_mcp_agent/files/) folder, which the server receives as its only allowed directory
+- Includes a sample file, [`ai-news.md`](file_system_mcp_agent/files/ai-news.md), for trying requests such as "summarise ai-news.md" or "create a notes file"
+
+```mermaid
+flowchart LR
+    U([👤 User]) --> A[🤖 file_system_agent]
+    A <-->|MCP over stdio| S[server-filesystem<br/>npx]
+    S <--> F[(files/ sandbox)]
+```
+
 ## 🏗️ Architecture (Milestone 1)
 
 ```mermaid
@@ -91,6 +107,8 @@ multi-agent-systems-with-google-adk/
 │   ├── agent.py
 │   ├── tools.py
 │   └── setup_database.py    # Seeds the synthetic SQLite CRM
+├── file_system_mcp_agent/   # MCP: filesystem server through McpToolset
+│   └── files/               # Sandbox folder the MCP server can access
 ├── .env.example           # Template for the required API keys
 ├── requirements.txt
 └── README.md
@@ -150,6 +168,12 @@ python3 -m account_closure_agent.setup_database
 adk run account_closure_agent
 ```
 
+The MCP agent needs **Node.js** installed, because it starts its MCP server with `npx`:
+
+```bash
+adk run file_system_mcp_agent
+```
+
 > 💡 **zsh users:** quote package extras when installing by hand: `pip install "google-adk[extensions]"`.
 
 ## 🗺️ Roadmap
@@ -157,11 +181,12 @@ adk run account_closure_agent
 - [x] **Milestone 1:** Foundation agent (setup, configuration, Dev UI and CLI)
 - [x] **Milestone 2:** Tools: function tools, built-in tools, code execution, third-party (LangChain) tools
 - [x] **Use case:** Account closure agent with a SQLite CRM and an audit log
-- [ ] **Milestone 3:** Multi-agent delegation: a coordinator with specialist sub-agents
-- [ ] **Milestone 4:** Workflow agents: `SequentialAgent`, `ParallelAgent`, `LoopAgent`
-- [ ] **Milestone 5:** State, sessions and memory
-- [ ] **Milestone 6:** Evaluation with `adk eval`
-- [ ] **Milestone 7:** Deployment (API server / Cloud Run)
+- [x] **Milestone 3:** MCP: connecting agents to external MCP servers with `McpToolset`
+- [ ] **Milestone 4:** Multi-agent delegation: a coordinator with specialist sub-agents
+- [ ] **Milestone 5:** Workflow agents: `SequentialAgent`, `ParallelAgent`, `LoopAgent`
+- [ ] **Milestone 6:** State, sessions and memory
+- [ ] **Milestone 7:** Evaluation with `adk eval`
+- [ ] **Milestone 8:** Deployment (API server / Cloud Run)
 
 ## 🛠️ Tech stack
 
@@ -171,6 +196,7 @@ adk run account_closure_agent
 | Model access | LiteLLM (OpenAI `gpt-4o`), Gemini through `google-genai` |
 | Language | Python 3.13 |
 | Tools | Google Search, `BuiltInCodeExecutor`, LangChain Tavily, custom function tools |
+| Protocols | Model Context Protocol (MCP): `McpToolset`, stdio transport |
 | Data | SQLite (synthetic CRM and decision log) |
 | Configuration | `python-dotenv` / `.env` |
 
